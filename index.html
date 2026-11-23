@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berlin 3-30-300 Urban Forestry Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='14' r='10' fill='%23006837'/><rect x='14' y='22' width='4' height='8' fill='%235d4037'/></svg>" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Left Info & Controls Panel -->
+  <aside class="panel" id="panel">
+    <div class="panel-header">
+      <div>
+        <span class="eyebrow">Berlin Urban Forestry</span>
+        <h1 id="panel-title">3-30-300 Explorer</h1>
+      </div>
+      <button class="collapse-btn" id="collapse-btn" title="Toggle panel">−</button>
+    </div>
+
+    <!-- 4-Mode Rule Switcher -->
+    <div class="mode-tabs" id="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="rule3" role="tab">Rule 3</button>
+      <button class="mode-tab" data-mode="rule30" role="tab">Rule 30</button>
+      <button class="mode-tab" data-mode="rule300" role="tab">Rule 300</button>
+      <button class="mode-tab" data-mode="combined" role="tab">3-30-300</button>
+    </div>
+
+    <div class="panel-body" id="panel-body">
+      <p class="subtitle" id="mode-subtitle"></p>
+
+      <!-- Dynamic KPI Grid -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-1-val">—</div>
+          <div class="stat-label" id="stat-1-lbl">—</div>
+        </div>
+        <div class="stat-card" id="stat-2-card">
+          <div class="stat-value" id="stat-2-val">—</div>
+          <div class="stat-label" id="stat-2-lbl">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-3-val">—</div>
+          <div class="stat-label" id="stat-3-lbl">—</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Legend -->
+      <div class="section" id="legend-section"></div>
+
+      <!-- Mode-specific Layer Controls -->
+      <div class="section" id="mode-controls"></div>
+
+      <!-- Quick Jump -->
+      <div class="section">
+        <div class="section-title" id="jump-title">Explore Deficits</div>
+        <div class="btn-row">
+          <button class="btn btn--primary" id="btn-primary-jump">Next Red Building (&lt;3)</button>
+          <button class="btn btn--ghost" id="btn-reset">Reset View</button>
+        </div>
+        <div class="lor-list-label" id="lor-list-label">Lowest-scoring LOR neighborhoods</div>
+        <ul class="lor-list" id="lor-list"></ul>
+      </div>
+
+      <!-- Global Display Toggles -->
+      <div class="section section--toggles">
+        <label class="toggle">
+          <input type="checkbox" id="toggle-basemap" checked />
+          <span>Street basemap (no API key)</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-boundaries" checked />
+          <span>Bezirksregion boundaries</span>
+        </label>
+      </div>
+
+      <div class="footnote">
+        IOER LiDAR Trees (2021, 8.95M) · ALKIS Buildings · ISU Population (2025) · Berlin Parks &amp; OSM Walk Network.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zoom / Interaction Hint Pill -->
+  <div class="zoom-hint" id="zoom-hint"></div>
+
+  <!-- Live Inspector Card -->
+  <div class="inspector hidden" id="inspector">
+    <div class="inspector-top">
+      <span class="badge" id="insp-badge">—</span>
+      <span class="lock-pill hidden" id="insp-lock">Locked · Esc to unlock</span>
+    </div>
+    <div class="inspector-count">
+      <span class="big-num" id="insp-count">—</span>
+      <span class="big-unit" id="insp-unit"></span>
+    </div>
+    <div class="scorecard hidden" id="insp-scorecard"></div>
+    <div class="inspector-meta" id="insp-meta"></div>
+    <div class="inspector-extra hidden" id="insp-extra"></div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7.1.0/turf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
