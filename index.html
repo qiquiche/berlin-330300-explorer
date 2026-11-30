@@ -1,15 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Berlin 3-30-300 Urban Forestry Explorer</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='14' r='10' fill='%23006837'/><rect x='14' y='22' width='4' height='8' fill='%235d4037'/></svg>" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='14' r='10' fill='%23006837'/><rect x='14' y='22' width='4' height='8' fill='%235d4037'/></svg>" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div id="map"></div>
+
+  <!-- Top-Center 5-Mode Switcher -->
+  <div class="mode-tabs" id="mode-tabs" role="tablist">
+    <button class="mode-tab active" data-mode="rule3" role="tab">Rule 3</button>
+    <button class="mode-tab" data-mode="rule30" role="tab">Rule 30</button>
+    <button class="mode-tab" data-mode="rule300" role="tab">Rule 300</button>
+    <button class="mode-tab" data-mode="combined" role="tab">3-30-300</button>
+    <button class="mode-tab" data-mode="street3d" role="tab">3D Trees</button>
+  </div>
 
   <!-- Left Info & Controls Panel -->
   <aside class="panel" id="panel">
@@ -21,17 +33,7 @@
       <button class="collapse-btn" id="collapse-btn" title="Toggle panel">−</button>
     </div>
 
-    <!-- 4-Mode Rule Switcher -->
-    <div class="mode-tabs" id="mode-tabs" role="tablist">
-      <button class="mode-tab active" data-mode="rule3" role="tab">Rule 3</button>
-      <button class="mode-tab" data-mode="rule30" role="tab">Rule 30</button>
-      <button class="mode-tab" data-mode="rule300" role="tab">Rule 300</button>
-      <button class="mode-tab" data-mode="combined" role="tab">3-30-300</button>
-    </div>
-
     <div class="panel-body" id="panel-body">
-      <p class="subtitle" id="mode-subtitle"></p>
-
       <!-- Dynamic KPI Grid -->
       <div class="stats-grid" id="stats-grid">
         <div class="stat-card">
@@ -54,37 +56,39 @@
       <!-- Mode-specific Layer Controls -->
       <div class="section" id="mode-controls"></div>
 
-      <!-- Quick Jump -->
-      <div class="section">
-        <div class="section-title" id="jump-title">Explore Deficits</div>
-        <div class="btn-row">
-          <button class="btn btn--primary" id="btn-primary-jump">Next Red Building (&lt;3)</button>
-          <button class="btn btn--ghost" id="btn-reset">Reset View</button>
+      <!-- Quick Jump (collapsed by default) -->
+      <details class="section section--collapsible" id="deficits-section">
+        <summary class="section-title section-toggle" id="jump-title">Explore Deficits</summary>
+        <div class="section-collapsible-body">
+          <button class="btn btn--primary btn--full" id="btn-primary-jump">Next Red Building (&lt;3)</button>
+          <div class="lor-list-label" id="lor-list-label">Lowest-scoring LOR neighborhoods</div>
+          <ul class="lor-list" id="lor-list"></ul>
         </div>
-        <div class="lor-list-label" id="lor-list-label">Lowest-scoring LOR neighborhoods</div>
-        <ul class="lor-list" id="lor-list"></ul>
-      </div>
-
-      <!-- Global Display Toggles -->
-      <div class="section section--toggles">
-        <label class="toggle">
-          <input type="checkbox" id="toggle-basemap" checked />
-          <span>Street basemap (no API key)</span>
-        </label>
-        <label class="toggle">
-          <input type="checkbox" id="toggle-boundaries" checked />
-          <span>Bezirksregion boundaries</span>
-        </label>
-      </div>
+      </details>
 
       <div class="footnote">
-        IOER LiDAR Trees (2021, 8.95M) · ALKIS Buildings · ISU Population (2025) · Berlin Parks &amp; OSM Walk Network.
+        IOER LiDAR Trees (2021, 8.95M) · ALKIS Buildings · ISU Population (2025) &amp; Thermal Burden · Berlin Parks
+        &amp; OSM Walk Network.
       </div>
     </div>
   </aside>
 
-  <!-- Zoom / Interaction Hint Pill -->
-  <div class="zoom-hint" id="zoom-hint"></div>
+  <!-- Global Display Toggles Panel -->
+  <aside class="toggles-panel" id="toggles-panel">
+    <label class="toggle">
+      <input type="checkbox" id="toggle-thermal" />
+      <span class="thermal-swatch"></span>
+      <span>High thermal burden</span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="toggle-basemap" checked />
+      <span>OSM basemap</span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="toggle-boundaries" checked />
+      <span>Bezirk boundaries</span>
+    </label>
+  </aside>
 
   <!-- Live Inspector Card -->
   <div class="inspector hidden" id="inspector">
@@ -97,13 +101,28 @@
       <span class="big-unit" id="insp-unit"></span>
     </div>
     <div class="scorecard hidden" id="insp-scorecard"></div>
+    <div class="insp-tree-viz hidden" id="insp-tree-viz"></div>
     <div class="inspector-meta" id="insp-meta"></div>
     <div class="inspector-extra hidden" id="insp-extra"></div>
   </div>
+
+  <!-- 3D Trees Editorial Story Drawer (visible only in street3d mode) -->
+  <section class="story-drawer hidden" id="story-drawer" aria-label="3D Street Tree Visualizations">
+    <div class="story-header">
+      <div class="story-tabs" role="tablist">
+        <button class="story-tab active" data-story="inequality" role="tab">1 Giant = 43 Young</button>
+        <button class="story-tab" data-story="sections" role="tab">Cars &amp; Pruning</button>
+        <button class="story-tab" data-story="bezirke" role="tab">12 Bezirke</button>
+      </div>
+      <button class="story-toggle-btn" id="story-toggle-btn" title="Collapse visual panel">−</button>
+    </div>
+    <div class="story-body" id="story-body"></div>
+  </section>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
   <script src="https://unpkg.com/@turf/turf@7.1.0/turf.min.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

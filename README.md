@@ -7,6 +7,7 @@ A 100% static **MapLibre GL JS + PMTiles + Turf.js** web application for explori
 - **Rule 30 (≥ 30% Canopy Cover)**: 542 LOR Planungsräume colored around the 30% canopy threshold (`196 / 542` pass), plus a toggleable 20 m LiDAR canopy raster overlay.
 - **Rule 300 (Park ≥ 1 ha within 300 m Walk)**: Defaults to the LOR % residents served choropleth overlaid with 853 qualifying public parks, with a 1-click switch to **Buildings** view + 300 m network walkshed + 11,570 park entrance access points.
 - **3-30-300 Combined**: Every residential building scored `0/3` to `3/3` across all three rules with a unified hover scorecard.
+- **3D Trees (Street-Tree Morphology)**: Full-dataset analysis of 963,594 Berlin street trees (≥ 5 m, forests & parks excluded). Switch LOR choropleths between **Crown Volume (m³)**, **Trunk Clearance (m)**, and **Mature Giants (% ≥ 18 m)**, hover any LOR for a live to-scale botanical tree silhouette, and explore the collapsible 3-tab visual story drawer (*1 Giant = 43 Young*, *Cars & Pruning / Lichtraumprofil*, and *12 Bezirke Lineup*).
 
 ## Run Locally
 
